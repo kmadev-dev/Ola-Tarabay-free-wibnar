@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your ICF Credential Journey | Free webinar with Ola Tarabay</title>
-    <meta name="description" content="Your ICF Credential Journey · Free webinar on Zoom · With Ola Tarabay · Saturday, 5 December 2026 · 8:00 PM UAE time">
+    <title>Your ICF Credential Journey | Free masterclass with Ola Tarabay</title>
+    <meta name="description" content="Your ICF Credential Journey · Free masterclass on Zoom · With Ola Tarabay · Saturday, 5 December 2026 · 8:00 PM UAE time">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,10 +20,10 @@
     <!-- ============ HERO ============ -->
     <section id="hero" class="hero">
         <div class="herosub">
-            <span class="fj-badge">Free webinar on Zoom</span>
+            <span class="fj-badge">Free masterclass on Zoom</span>
             <h1 class="titel1">Your ICF Credential Journey</h1>
-            <p class="tital2"><strong>Preparing for your ACC or PCC? When two coaching responses both sound reasonable, how do you choose between them?</strong></p>
-            <p class="tital2">Join me for an hour to hear what a client said and compare two possible responses. Which one gave the client room to think? Where did the coach quietly steer the conversation?</p>
+            <p class="tital2"><strong>Working toward an ICF credential can feel overwhelming when the path is unclear. It can feel ordinary, too. What can make it exceptional is understanding each step and knowing why it matters.</strong></p>
+            <p class="tital2">With just a few days left to register for the ICF Credential Journey workshop, I’m inviting you to a free, one-hour masterclass to work through your questions together.</p>
             <div class="icf-presenter">
                 <img src="img/icf-pcc.png" width="96" height="96" alt="ICF Professional Certified Coach (PCC) badge">
                 <p><strong>With Ola Tarabay</strong><br>ICF Professional Certified Coach (PCC)</p>
@@ -31,7 +31,7 @@
             <time datetime="2026-12-05T20:00:00+04:00">Saturday, 5 December 2026 · 8:00 PM UAE time</time>
             <div class="herobutton">
                 <a href="#register">Reserve my free place</a>
-                <a href="#details">Webinar Details</a>
+                <a href="#details">Masterclass details</a>
             </div>
         </div>
         <img src="img/ola pic.jpg" alt="Ola Tarabay" class="heropic">
@@ -39,13 +39,13 @@
 
     <!-- ============ WEBINAR DETAILS ============ -->
     <section id="details" class="process-section">
-        <h2 class="process-title">What will we practise?</h2>
-        <p class="fj-desc">This session is for coaches in training and coaches preparing a credential application who want to recognise ICF competencies in a real conversation.</p>
+        <h2 class="process-title">What will we do together?</h2>
         <ul class="icf-agenda">
-            <li>Read a coaching exchange and pinpoint the words that show active listening.</li>
-            <li>Discuss an ethical dilemma. What can you say when a sponsor who paid for coaching asks what the client shared?</li>
-            <li>Work through two practice questions, explain your reasoning and see how to log coaching experience.</li>
+            <li>Answer the questions that are holding up your decision or making it hard to focus.</li>
+            <li>Practise applying ICF competencies and ethics to coaching situations.</li>
+            <li>Put the main steps for your credential application in order so you can see the full picture before workshop registration closes.</li>
         </ul>
+        <p class="fj-desc">Come and try the exercises for yourself before workshop registration closes. <a href="#register">Reserve your free place</a>.</p>
 
         <!-- Bonus & Date Box -->
         <div class="fj-card-main" style="margin-top: 2rem;">
@@ -89,7 +89,7 @@
             <div class="auth-card">
 
                 <div id="regFormView">
-                    <h2 class="auth-title">Register for the free webinar</h2>
+                    <h2 class="auth-title">Register for the free masterclass</h2>
                     <p class="auth-subtitle">Leave your details to receive the Zoom link before the session.</p>
 
                     <div class="auth-error" id="regError"></div>
@@ -124,6 +124,7 @@
                                 <input type="tel" id="regPhone" inputmode="numeric" autocomplete="tel-national" placeholder="5xxxxxxxx" required>
                             </div>
                         </div>
+                        <label><input type="checkbox" id="regConsent" required> I agree to send my full name, email and phone number to Ola Tarabay via CallMeBot on WhatsApp to register and receive the session link.</label>
                         <button type="submit" id="submitBtn" class="auth-submit-btn">Confirm Free Registration</button>
                     </form>
 
@@ -156,8 +157,6 @@
         });
         backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-        const MY_PHONE = '971508780362'; 
-        const CALLMEBOT_API_KEY = '1268062';
 
         const errorBox = document.getElementById('regError');
         function showError(message) {
@@ -169,7 +168,7 @@
             errorBox.textContent = '';
         }
 
-        document.getElementById('registerForm').addEventListener('submit', (e) => {
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             hideError();
 
@@ -193,19 +192,28 @@
             submitBtn.disabled = true;
             submitBtn.textContent = 'Sending...';
 
-            const phone = countryCode + ' ' + phoneDigits;
-            const sessionTitle = "Free ICF Credential Journey webinar | 5 December 2026";
-            const textMessage = `New Free Webinar Registration!\nEvent: ${sessionTitle}\nName: ${name}\nEmail: ${email}\nPhone: ${phone}`;
-
-            const apiUrl = `https://api.callmebot.com/whatsapp.php?phone=${MY_PHONE}&text=${encodeURIComponent(textMessage)}&apikey=${CALLMEBOT_API_KEY}`;
-
-            const img = new Image();
-            img.src = apiUrl;
-
-            setTimeout(() => {
+            const consent = document.getElementById('regConsent').checked;
+            if (!consent) {
+                showError('Please confirm that Ola may receive your registration details.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Confirm Free Registration';
+                return;
+            }
+            try {
+                const result = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, phone: countryCode + phoneDigits.replace(/[\s()-]/g, ''), consent })
+                });
+                if (!result.ok || !(await result.json()).accepted) throw new Error('registration');
                 document.getElementById('regFormView').style.display = 'none';
                 document.getElementById('regSuccessView').classList.add('active');
-            }, 1000);
+            } catch {
+                showError('Registration could not be confirmed. Check your phone number and try again.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Confirm Free Registration';
+            }
         });
     </script>
 </body>
